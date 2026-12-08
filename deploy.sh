@@ -1,18 +1,32 @@
 #!/bin/bash
-source /home/ukuikic1/nodevenv/ukuiki/20/bin/activate
-cd /home/ukuikic1/ukuiki
 
-# 1. Get latest code
-git fetch 
-git reset --hard origin/main 
+set -Eeuo pipefail
 
-# 2. Install & Build
-npm install 
-npm run build 
+PROJECT_DIR="/home/ukuikic1/ukuiki"
+PUBLIC_DIR="/home/ukuikic1/public_html"
+NODE_ENV_DIR="/home/ukuikic1/nodevenv/ukuiki/20"
 
-# 3. The New Deployment Method (Static Copy)
-# Instead of "pm2 start", we just copy the files!
-echo "🚀 Copying build files to public_html..."
-cp -r dist/* /home/ukuikic1/public_html/
+echo "=================================="
+echo "       UKUIKI DEPLOYMENT"
+echo "=================================="
 
-echo "🎉 Deployment Success! Website is live."
+source "$NODE_ENV_DIR/bin/activate"
+cd "$PROJECT_DIR"
+
+echo "[1/4] Mengambil kode terbaru dari GitHub..."
+git fetch origin
+git reset --hard origin/main
+
+echo "[2/4] Menginstall dependencies..."
+npm ci
+
+echo "[3/4] Building aplikasi..."
+npm run build
+
+echo "[4/4] Menerbitkan website..."
+rsync -avh --exclude='/.htaccess' dist/ "$PUBLIC_DIR/"
+
+echo "=================================="
+echo " DEPLOYMENT BERHASIL!"
+echo " Website: https://ukuiki.com"
+echo "=================================="
